@@ -266,7 +266,7 @@ function toMentors(rows){
       coachType: clean(g(r,"coach type")),
       bio: String(g(r,"bio")).split(/\n\s*\n/).map(clean).filter(Boolean),
       max: isNaN(cap) ? 0 : cap, current: isNaN(cur) ? 0 : cur,
-      paused: /on leave/i.test(g(r,"term status")) || /ON LEAVE/i.test(g(r,"status")),
+      paused: /^true$/i.test(clean(g(r,"on leave"))) || /on leave/i.test(g(r,"term status")) || /ON LEAVE/i.test(g(r,"status")),
     };
   }).sort((a,b)=>a.name.localeCompare(b.name));
 }
