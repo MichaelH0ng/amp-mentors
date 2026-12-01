@@ -268,7 +268,9 @@ async function loadLive(){
     const res = await fetch(SHEET_CSV_URL, {cache:"no-store"});
     if (!res.ok) throw new Error(res.status);
     const fresh = toMentors(parseCSV(await res.text()));
-    if (!fresh.length) throw new Error("empty");
+    // The sheet briefly shows a placeholder while its import reloads. Never show that to students.
+    if (fresh.length < 10 || fresh.some(m => /waiting for access|allow access|#ref|#n\/a|loading/i.test(m.name)))
+      throw new Error("sheet mid-refresh");
     closeModal();
     MENTORS.splice(0, MENTORS.length, ...fresh);
     fillFilters(); render(); showSync(true);
