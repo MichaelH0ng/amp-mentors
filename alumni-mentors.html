@@ -212,7 +212,7 @@ fillFilters();
 function seatsLeft(m){ return (!m.paused && m.open) ? 1 : 0; }
 function availPill(m){
   if (m.paused) return `<span class="avail full"><i></i>Not taking mentees this term</span>`;
-  if (!m.open) return `<span class="avail full"><i></i>Full · waitlist</span>`;
+  if (!m.open) return `<span class="avail full"><i></i>Closed</span>`;
   return `<span class="avail open"><i></i>Open</span>`;
 }
 function showSync(live){
@@ -340,7 +340,7 @@ function openModal(i){
       ${tagRow("Affinities", m.affinities, "aff")}
       <div class="m-section"><div class="m-label">Availability</div><div class="m-cap">${availPill(m)}</div></div>
       <div class="m-actions">
-        ${seatsLeft(m)===0 ? `<a class="btn primary" aria-disabled="true">${m.paused?"Not available this term":"Currently full"}</a>` : `<a class="btn primary" href="#register">Request this mentor</a>`}
+        ${seatsLeft(m)===0 ? `<a class="btn primary" aria-disabled="true">${m.paused?"Not available this term":"Closed"}</a>` : `<a class="btn primary" href="#register">Request this mentor</a>`}
         ${m.linkedin?`<a class="btn ghost" href="${esc(m.linkedin)}" target="_blank" rel="noopener">View LinkedIn ↗</a>`:""}
       </div>
     </div>`;
