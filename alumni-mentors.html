@@ -164,8 +164,6 @@
   .avail.full{background:#f1eeee;color:#8a5a5a}
   .card.is-full{background:#fbfbf9}
   .card.is-full .avatar{filter:saturate(.35)}
-  .sync{font-size:12px;color:var(--muted)}
-  .sync.err{color:#a14b3a}
   .btn[aria-disabled="true"]{background:#e9ecea;border-color:#e9ecea;color:#7c8780;pointer-events:none}
   .m-cap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .m-cap .avail{margin:0}
@@ -271,7 +269,7 @@
     <div class="toolbar">
       <div class="toolbar-left">
         <button type="button" class="filters-btn" id="filters-btn" aria-controls="filters" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters <b id="filters-n" hidden></b></button>
-        <div><div class="count" id="count" aria-live="polite"></div><span class="sync" id="sync"></span></div>
+        <div class="count" id="count" aria-live="polite"></div>
       </div>
       <label class="sort" for="sort">Sort
         <select id="sort">
@@ -374,13 +372,6 @@ function seatsLeft(m){ return (!m.paused && m.open) ? 1 : 0; }
 function availPill(m){
   return seatsLeft(m) ? `<span class="avail open"><i></i>Open</span>` : `<span class="avail full"><i></i>Closed</span>`;
 }
-function showSync(live){
-  if (live){ $("#sync").textContent = "Live availability"; return; }
-  if (!SYNCED_AT) return;
-  const d = new Date(SYNCED_AT);
-  if (isNaN(d)) return;
-  $("#sync").textContent = `Availability updated ${d.toLocaleDateString([], {month:"short", day:"numeric"})}`;
-}
 
 /* ---- live data from the published sheet ---- */
 function parseCSV(text){
@@ -432,7 +423,7 @@ async function loadLive(){
       throw new Error("sheet mid-refresh");
     const wasOpen = isOpen() ? slug(MENTORS[openI].name) : "";
     MENTORS.splice(0, MENTORS.length, ...fresh);
-    fillFilters(); render(); showSync(true); showSavedCount();
+    fillFilters(); render(); showSavedCount();
     if (wasOpen){   // keep the open profile open, now with live data
       const j = MENTORS.findIndex(m => slug(m.name)===wasOpen);
       if (j>=0){ lastCard = $(`.card[data-i="${j}"]`); openModal(j); } else closeProfile();
@@ -515,7 +506,7 @@ function render(){
   }
   $("#more-wrap").hidden = list.length<=state.shown;
   $("#more-note").textContent = `Showing ${Math.min(list.length,state.shown)} of ${list.length}`;
-  $("#count").innerHTML = list.length===MENTORS.length ? `<b>${list.length}</b> mentors` : `<b>${list.length}</b> of ${MENTORS.length} mentors match`;
+  $("#count").innerHTML = list.length===MENTORS.length ? "" : `<b>${list.length}</b> of ${MENTORS.length} mentors match`;
   $("#drawer-done").textContent = `Show ${list.length} mentor${list.length===1?"":"s"}`;
   $("#st-total").textContent = MENTORS.length;
   $("#st-open").textContent = MENTORS.filter(m=>seatsLeft(m)>0).length;
@@ -724,7 +715,6 @@ readURL();
 fillFilters();
 syncControls();
 render();
-showSync();
 showSavedCount();
 { // a shared link like ?mentor=jane-doe opens that profile
   const s = urlMentor(), i = s ? MENTORS.findIndex(m => slug(m.name)===s) : -1;
