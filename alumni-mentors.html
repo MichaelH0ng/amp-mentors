@@ -277,7 +277,6 @@
         <select id="sort">
           <option value="open">Open first</option>
           <option value="az">Name (A–Z)</option>
-          <option value="company">Company (A–Z)</option>
         </select>
       </label>
     </div>
@@ -504,7 +503,6 @@ function render(){
   // Open mentors first so students see who they can actually request; A to Z within each group.
   const list = MENTORS.map((m,i)=>[m,i]).filter(([m])=>matches(m)).sort(([a],[b]) => {
     if (state.sort==="open"){ const d = seatsLeft(b)-seatsLeft(a); if (d) return d; }
-    if (state.sort==="company"){ const d = (a.company||"~").localeCompare(b.company||"~"); if (d) return d; }
     return a.name.localeCompare(b.name);
   });
   current = list.map(([,i])=>i);
@@ -556,7 +554,7 @@ function readURL(){
   if (![...$("#f-type").children].some(b => b.dataset.v===state.type)) state.type = "";
   state.open = sp.get("open")==="1";
   state.saved = sp.get("saved")==="1";
-  state.sort = ["az","company"].includes(sp.get("sort")) ? sp.get("sort") : "open";
+  state.sort = sp.get("sort")==="az" ? sp.get("sort") : "open";
 }
 function syncControls(){
   $("#q").value = state.q;
