@@ -121,10 +121,7 @@
   .tag.coach{background:#fff;border:1px solid var(--green);color:var(--green);font-weight:600;padding:3px 8px}
   .m-head .tag.coach{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
   .tag.more{background:none;color:var(--muted);padding-left:2px}
-  .bio{font-size:14px;line-height:1.5;color:#3c4943;margin:0;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-height:4.5em}
-  .bio.empty{color:#6f7c75;font-style:italic}
   .card-foot{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid #eef1ee;font-size:13px}
-  .card .bio{margin-bottom:14px}
   .readmore{font-weight:600;color:var(--green);white-space:nowrap}
   .card:hover .readmore{text-decoration:underline;text-underline-offset:3px}
   .more-wrap{text-align:center;margin-top:34px}
@@ -467,7 +464,6 @@ function card(m, i){
   const tags = all.slice(0,TAGS_ON_CARD).map(t=>`<span class="tag">${esc(t)}</span>`);
   if (all.length>TAGS_ON_CARD) tags.push(`<span class="tag more">+${all.length-TAGS_ON_CARD} more</span>`);
   if (m.coachType) tags.unshift(`<span class="tag coach">${esc(m.coachType)} coach</span>`);
-  const bio = m.bio.length ? `<p class="bio">${esc(m.bio.join(" "))}</p>` : `<p class="bio empty">Bio coming soon.</p>`;
   const open = seatsLeft(m)>0, on = isSaved(m);
   return `<div class="card-wrap">
   <button type="button" class="card${open?"":" is-full"}" data-i="${i}" aria-label="${esc(m.name)}, ${esc(m.role||"Mentor")}${m.company?` at ${esc(m.company)}`:""}. ${open?"Open":"Closed"}. View profile">
@@ -481,7 +477,6 @@ function card(m, i){
       ${availPill(m)}
     </div>
     ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
-    ${bio}
     <div class="card-foot"><span class="readmore">View profile →</span></div>
   </button>
   <button type="button" class="save" data-save="${i}" aria-pressed="${on}" aria-label="Save ${esc(m.name)}">${saveInner(on)}</button>
