@@ -1,3 +1,9 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Find a Cal Poly Orfalea College of Business alumni mentor by industry, concentration, and availability.">
 <title>Alumni Mentorship Program</title>
 <style>
   :root{
@@ -16,7 +22,7 @@
   header::after{content:"";position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;
     background:radial-gradient(circle,rgba(189,139,19,.35),rgba(189,139,19,0) 70%)}
   .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-  .hero{padding:44px 0 36px;position:relative;z-index:1}
+  .hero{padding-top:44px;padding-bottom:36px;position:relative;z-index:1}
   .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d9c48f;font-weight:600}
   h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(32px,4.4vw,48px);margin:10px 0 12px;letter-spacing:-.01em}
   .lede{max-width:680px;line-height:1.55;color:#dbe7df;margin:0}
@@ -35,41 +41,54 @@
   select{appearance:none;padding:11px 34px 11px 14px;border:1px solid var(--line);border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235d6b63' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;cursor:pointer;max-width:230px;outline:none}
   select.active{border-color:var(--green);background-color:var(--green-soft);font-weight:600}
   .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
-  .seg button{border:0;background:none;padding:8px 13px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--muted)}
+  .seg button{border:0;background:none;padding:8px 14px;min-height:38px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--muted);white-space:nowrap;transition:background-color .15s,color .15s}
+  .seg button:hover{color:var(--ink)}
   .seg button.on{background:var(--green);color:#fff}
   .meta-row{display:flex;justify-content:space-between;align-items:center;padding:0 0 12px;font-size:14px;color:var(--muted);gap:12px;flex-wrap:wrap}
   .clear{border:0;background:none;color:var(--green);font-weight:600;cursor:pointer;padding:0}
 
+  /* Focus: one visible ring for every interactive element */
+  :where(button,a,select,input,.toggle):focus-visible{outline:3px solid rgba(21,71,52,.45);outline-offset:2px}
+  .search input:focus-visible{outline:none}
+  .toggle:has(input:focus-visible){outline:3px solid rgba(21,71,52,.45);outline-offset:2px}
+  .toggle input:focus-visible{outline:none}
+
   /* Grid + cards */
-  main{padding:26px 0 60px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px 18px;cursor:pointer;
-        box-shadow:var(--shadow);display:flex;flex-direction:column;text-align:left;transition:transform .15s,box-shadow .15s,border-color .15s;width:100%}
-  .card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(16,32,24,.06),0 14px 30px rgba(16,32,24,.10);border-color:#cfd8d1}
-  .card:focus-visible{outline:3px solid rgba(21,71,52,.35);outline-offset:2px}
-  .card-name{font-family:Georgia,"Times New Roman",serif;font-size:21px;margin:0 0 14px;text-align:center}
-  .avatar-wrap{position:relative;width:112px;height:112px;margin:0 auto 14px}
-  .avatar{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:600;color:#fff;overflow:hidden;
+  main{padding:24px 0 60px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;cursor:pointer;
+        box-shadow:var(--shadow);display:flex;flex-direction:column;text-align:left;transition:transform .18s ease-out,box-shadow .18s ease-out,border-color .18s;width:100%;touch-action:manipulation}
+  .card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,32,24,.06),0 14px 30px rgba(16,32,24,.10);border-color:#cfd8d1}
+  .card:active{transform:translateY(0) scale(.99)}
+  .card-top{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+  .card-id{flex:1;min-width:0}
+  .card-name{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.25;margin:2px 0 4px;color:var(--ink);font-weight:600}
+  .card-role{font-size:14px;line-height:1.4;margin:0;color:var(--ink);font-weight:600}
+  .card-co{font-size:14px;line-height:1.4;margin:2px 0 0;color:var(--muted)}
+  .avatar-wrap{position:relative;width:56px;height:56px;flex:none}
+  .avatar{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:600;color:#fff;overflow:hidden;
           font-family:Georgia,serif;letter-spacing:.02em}
   .avatar img{width:100%;height:100%;object-fit:cover}
-  .logo{position:absolute;right:-6px;bottom:-4px;width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid #fff;
-        box-shadow:0 2px 8px rgba(0,0,0,.14);display:grid;place-items:center;overflow:hidden;font-size:15px;font-weight:700;color:var(--green)}
-  .logo img{width:26px;height:26px;object-fit:contain}
-  .card-role{text-align:center;font-size:14px;line-height:1.4;color:var(--muted);margin:0 0 14px;min-height:39px}
-  .card-role b{color:var(--ink);font-weight:600}
+  .card .avail{margin:0;flex:none}
   .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
   .tag{font-size:12px;padding:4px 9px;border-radius:999px;background:#f0f2f0;color:#33413a;white-space:nowrap}
   .tag.role{background:var(--green-soft);color:var(--green);font-weight:600}
   .tag.conc{background:var(--gold-soft);color:#7a5a0b}
   .tag.coach{background:var(--green);color:#fff}
   .tag.more{background:none;color:var(--muted);padding-left:2px}
-  .bio{font-size:14px;line-height:1.5;color:#3c4943;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
-  .bio.empty{color:#97a29c;font-style:italic}
-  .readmore{margin-top:12px;font-size:13px;font-weight:600;color:var(--green)}
+  .bio{font-size:14px;line-height:1.5;color:#3c4943;margin:0;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-height:4.5em}
+  .bio.empty{color:#6f7c75;font-style:italic}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid #eef1ee;font-size:13px}
+  .card .bio{margin-bottom:14px}
+  .coach{color:var(--muted);font-weight:500}
+  .readmore{font-weight:600;color:var(--green);white-space:nowrap}
+  .card:hover .readmore{text-decoration:underline;text-underline-offset:3px}
   .more-wrap{text-align:center;margin-top:34px}
   .more-btn{border:1px solid var(--green);color:var(--green);background:#fff;padding:12px 22px;border-radius:999px;font-weight:600;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
   .more-btn:hover{background:var(--green);color:#fff}
-  .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+  .empty-state{text-align:center;padding:56px 20px;color:var(--muted)}
+  .empty-state b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+  .empty-state p{margin:0 0 16px}
 
   /* Modal */
   .overlay{position:fixed;inset:0;background:rgba(10,24,17,.55);display:none;align-items:flex-start;justify-content:center;padding:5vh 16px;z-index:50;overflow:auto}
@@ -81,7 +100,7 @@
   .m-head .avatar{width:96px;height:96px;font-size:32px;border:3px solid rgba(255,255,255,.25)}
   .m-head h2{font-family:Georgia,serif;font-weight:400;font-size:28px;margin:0 0 6px}
   .m-head p{margin:0;color:#d4e2d9;line-height:1.4}
-  .close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
+  .close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer;transition:background-color .15s}
   .close:hover{background:rgba(255,255,255,.22)}
   .m-body{padding:24px 28px 28px}
   .m-section{margin-bottom:20px}
@@ -98,12 +117,8 @@
   .avail.open{background:#e3f3e8;color:#1d7a43}
   .avail.low{background:#fdf1d8;color:#9a6a00}
   .avail.full{background:#f1eeee;color:#8a5a5a}
-  .card-center{text-align:center}
-  .card.is-full{opacity:.72}
-  .card.is-full:hover{opacity:1}
-  .seats{display:flex;gap:4px;justify-content:center;margin:-6px 0 14px}
-  .seats span{width:18px;height:5px;border-radius:3px;background:#dfe5e1}
-  .seats span.taken{background:var(--green)}
+  .card.is-full{background:#fbfbf9}
+  .card.is-full .avatar{filter:saturate(.35)}
   .toggle{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;user-select:none}
   .toggle input{accent-color:var(--green);width:16px;height:16px;margin:0}
   .toggle.on{border-color:var(--green);background:var(--green-soft);font-weight:600}
@@ -111,16 +126,36 @@
   .sync.err{color:#a14b3a}
   .btn[aria-disabled="true"]{background:#e9ecea;border-color:#e9ecea;color:#7c8780;pointer-events:none}
   .m-cap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .m-cap .seats{margin:0}
   .m-cap .avail{margin:0}
-  .m-cap .seats span{width:26px;height:7px}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:0 0 40px}
   @media (max-width:640px){
-    .m-head{flex-direction:column;text-align:center}
-    select{max-width:none;flex:1 1 45%}
-    .seg{width:100%;justify-content:space-between}
+    .wrap{padding:0 16px}
+    .hero{padding-top:32px;padding-bottom:26px}
+    .lede{font-size:15px}
+    .type{flex:1 1 140px}
+    /* Filters scroll away on phones instead of covering half the screen */
+    .filters{position:static;backdrop-filter:none}
+    .filter-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .search{grid-column:1/-1}
+    select{max-width:none;width:100%;min-width:0;text-overflow:ellipsis}
+    #f-aff{grid-column:1/-1}
+    .seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr)}
+    .toggle{grid-column:1/-1;justify-content:center;min-height:44px}
+    .search input,select{min-height:44px;font-size:16px}
+    .grid{grid-template-columns:1fr;gap:14px}
+    .m-head{flex-direction:column;text-align:center;padding:26px 20px 22px}
+    .m-head .tags{justify-content:center}
+    .m-body{padding:20px}
+    .overlay{padding:0;align-items:flex-end}
+    .modal{border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .card:hover,.card:active{transform:none}
   }
 </style>
+</head>
+<body>
 
 <header>
   <div class="wrap hero">
@@ -145,9 +180,9 @@
       <select id="f-conc" aria-label="Filter by concentration"></select>
       <select id="f-aff" aria-label="Filter by affinity"></select>
       <div class="seg" id="f-type" role="group" aria-label="Coach type">
-        <button data-v="" class="on">All</button>
-        <button data-v="Young Alumni">Young Alumni</button>
-        <button data-v="Executive">Executive</button>
+        <button type="button" data-v="" class="on" aria-pressed="true">All</button>
+        <button type="button" data-v="Young Alumni" aria-pressed="false">Young Alumni</button>
+        <button type="button" data-v="Executive" aria-pressed="false">Executive</button>
       </div>
       <label class="toggle" id="open-wrap"><input type="checkbox" id="f-open"> Open mentors only</label>
     </div>
@@ -160,7 +195,11 @@
 
 <main class="wrap">
   <div class="grid" id="grid"></div>
-  <div class="empty-state" id="empty" hidden>No mentors match those filters yet. Try widening your search.</div>
+  <div class="empty-state" id="empty" hidden role="status">
+    <b>No mentors match those filters</b>
+    <p>Try a broader keyword or remove a filter or two.</p>
+    <button type="button" class="more-btn" id="empty-clear">Clear all filters</button>
+  </div>
   <div class="more-wrap"><button class="more-btn" id="more" hidden>More mentors
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button></div>
 </main>
@@ -190,9 +229,15 @@ function initials(n){const p=n.replace(/\(.*?\)/g,"").trim().split(/\s+/);return
 
 function avatar(m){
   const bg = PALETTE[hash(m.name)%PALETTE.length];
-  const img = m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}">` : esc(initials(m.name));
-  const logoInner = esc((m.company||"·")[0]);
-  return `<div class="avatar-wrap"><div class="avatar" style="background:${bg}">${img}</div>${m.company?`<div class="logo" title="${esc(m.company)}">${logoInner}</div>`:""}</div>`;
+  const img = m.photo ? `<img src="${esc(m.photo)}" alt="" width="96" height="96" loading="lazy">` : esc(initials(m.name));
+  return `<div class="avatar-wrap" aria-hidden="true"><div class="avatar" style="background:${bg}">${img}</div></div>`;
+}
+/* Industries and concentrations often repeat (e.g. "Finance" in both). Show each word once. */
+function uniqueTags(m){
+  const seen = new Set(), out = [];
+  for (const [arr, cls] of [[m.industries,""],[m.concentrations,"conc"],[m.affinities,"aff"]])
+    for (const t of arr){ const k=t.toLowerCase(); if(!seen.has(k)){ seen.add(k); out.push([t,cls]); } }
+  return out;
 }
 
 function fillSelect(el, label, values){
@@ -290,26 +335,36 @@ function matches(m){
   return true;
 }
 
+const TAGS_ON_CARD = 4;
 function card(m, i){
-  const tags = [...m.industries.slice(0,2).map(t=>`<span class="tag">${esc(t)}</span>`),
-                ...m.concentrations.slice(0,2).map(t=>`<span class="tag conc">${esc(t)}</span>`)];
-  tags.push(...m.affinities.slice(0,1).map(t=>`<span class="tag aff">${esc(t)}</span>`));
-  const extra = m.industries.length + m.concentrations.length + m.affinities.length - tags.length;
-  if (extra>0) tags.push(`<span class="tag more">+${extra}</span>`);
+  const all = uniqueTags(m);
+  const tags = all.slice(0,TAGS_ON_CARD).map(([t,c])=>`<span class="tag ${c}">${esc(t)}</span>`);
+  if (all.length>TAGS_ON_CARD) tags.push(`<span class="tag more">+${all.length-TAGS_ON_CARD} more</span>`);
   const bio = m.bio.length ? `<p class="bio">${esc(m.bio.join(" "))}</p>` : `<p class="bio empty">Bio coming soon.</p>`;
-  return `<button class="card${seatsLeft(m)===0?" is-full":""}" data-i="${i}" aria-label="View ${esc(m.name)}'s profile">
-    <h3 class="card-name">${esc(m.name)}</h3>
-    ${avatar(m)}
-    <p class="card-role"><b>${esc(m.role||"Mentor")}</b>${m.company?`<br>${esc(m.company)}`:""}</p>
-    <div class="card-center">${availPill(m)}</div>
-    <div class="tags">${tags.join("")}</div>
+  const open = seatsLeft(m)>0;
+  return `<button type="button" class="card${open?"":" is-full"}" data-i="${i}" aria-label="${esc(m.name)}, ${esc(m.role||"Mentor")}${m.company?` at ${esc(m.company)}`:""}. ${open?"Open":"Closed"}. View profile">
+    <div class="card-top">
+      ${avatar(m)}
+      <div class="card-id">
+        <h3 class="card-name">${esc(m.name)}</h3>
+        <p class="card-role">${esc(m.role||"Mentor")}</p>
+        ${m.company?`<p class="card-co">${esc(m.company)}</p>`:""}
+      </div>
+      ${availPill(m)}
+    </div>
+    ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
     ${bio}
-    <span class="readmore">View profile →</span>
+    <div class="card-foot">
+      <span class="coach">${m.coachType?`${esc(m.coachType)} coach`:""}</span>
+      <span class="readmore">View profile →</span>
+    </div>
   </button>`;
 }
 
 function render(){
-  const list = MENTORS.map((m,i)=>[m,i]).filter(([m])=>matches(m));
+  // Open mentors first so students see who they can actually request; A to Z within each group.
+  const list = MENTORS.map((m,i)=>[m,i]).filter(([m])=>matches(m))
+    .sort(([a],[b]) => (seatsLeft(b)-seatsLeft(a)) || a.name.localeCompare(b.name));
   $("#grid").innerHTML = list.slice(0,state.shown).map(([m,i])=>card(m,i)).join("");
   $("#empty").hidden = list.length>0;
   $("#more").hidden = list.length<=state.shown;
@@ -346,16 +401,29 @@ function openModal(i){
         ${m.linkedin?`<a class="btn ghost" href="${esc(m.linkedin)}" target="_blank" rel="noopener">View LinkedIn ↗</a>`:""}
       </div>
     </div>`;
+  lastCard = document.activeElement;
   $("#overlay").classList.add("open");
   $("#overlay").setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";
   $("#modal .close").focus();
 }
+let lastCard = null;
 function closeModal(){
+  if (!$("#overlay").classList.contains("open")) return;
   $("#overlay").classList.remove("open");
   $("#overlay").setAttribute("aria-hidden","true");
   document.body.style.overflow="";
+  if (lastCard && document.body.contains(lastCard)) lastCard.focus();
 }
+// Keep Tab inside the popup while it's open
+document.addEventListener("keydown", e => {
+  if (e.key!=="Tab" || !$("#overlay").classList.contains("open")) return;
+  const f = [...$("#modal").querySelectorAll("a[href],button:not([disabled])")];
+  if (!f.length) return;
+  const first=f[0], last=f[f.length-1];
+  if (e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+});
 
 $("#grid").addEventListener("click", e => { const c=e.target.closest(".card"); if(c) openModal(+c.dataset.i); });
 $("#overlay").addEventListener("click", e => { if(e.target.id==="overlay"||e.target.closest(".close")) closeModal(); });
@@ -366,18 +434,22 @@ for (const [id,k] of [["#f-ind","ind"],["#f-conc","conc"],["#f-aff","aff"]])
   $(id).addEventListener("change", e => { state[k]=e.target.value; state.shown=PAGE; render(); });
 $("#f-type").addEventListener("click", e => {
   const b=e.target.closest("button"); if(!b) return;
-  [...$("#f-type").children].forEach(x=>x.classList.toggle("on", x===b));
+  [...$("#f-type").children].forEach(x=>{ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", x===b); });
   state.type=b.dataset.v; state.shown=PAGE; render();
 });
 $("#more").addEventListener("click", () => { state.shown+=PAGE; render(); });
-$("#clear").addEventListener("click", () => {
+function clearAll(){
   Object.assign(state,{q:"",ind:"",conc:"",aff:"",type:"",open:false,shown:PAGE});
   $("#f-open").checked=false;
   $("#q").value=""; ["#f-ind","#f-conc","#f-aff"].forEach(id=>$(id).value="");
-  [...$("#f-type").children].forEach((x,i)=>x.classList.toggle("on", i===0));
+  [...$("#f-type").children].forEach((x,i)=>{ x.classList.toggle("on", i===0); x.setAttribute("aria-pressed", i===0); });
   render();
-});
+}
+$("#clear").addEventListener("click", clearAll);
+$("#empty-clear").addEventListener("click", () => { clearAll(); $("#q").focus(); });
 render();
 showSync();
 loadLive();
 </script>
+</body>
+</html>
