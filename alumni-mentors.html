@@ -100,8 +100,12 @@
   .m-head .avatar{width:96px;height:96px;font-size:32px;border:3px solid rgba(255,255,255,.25)}
   .m-head h2{font-family:Georgia,serif;font-weight:400;font-size:28px;margin:0 0 6px}
   .m-head p{margin:0;color:#d4e2d9;line-height:1.4}
-  .close{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer;transition:background-color .15s}
-  .close:hover{background:rgba(255,255,255,.22)}
+  .m-tools{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+  .icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background-color .15s;touch-action:manipulation}
+  .icon-btn:hover{background:rgba(255,255,255,.24)}
+  .icon-btn:disabled{opacity:.35;cursor:default;background:rgba(255,255,255,.08)}
+  .m-head > div:not(.m-tools):not(.avatar-wrap){padding-right:150px}
+  .m-pos{margin-left:auto;font-size:12px;color:var(--muted);align-self:center}
   .m-body{padding:24px 28px 28px}
   .m-section{margin-bottom:20px}
   .m-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
@@ -143,7 +147,9 @@
     .toggle{grid-column:1/-1;justify-content:center;min-height:44px}
     .search input,select{min-height:44px;font-size:16px}
     .grid{grid-template-columns:1fr;gap:14px}
-    .m-head{flex-direction:column;text-align:center;padding:26px 20px 22px}
+    .m-head{flex-direction:column;text-align:center;padding:68px 20px 22px}
+    .m-head > div:not(.m-tools):not(.avatar-wrap){padding-right:0}
+    .kbd-hint{display:none}
     .m-head .tags{justify-content:center}
     .m-body{padding:20px}
     .overlay{padding:0;align-items:flex-end}
@@ -365,6 +371,7 @@ function render(){
   // Open mentors first so students see who they can actually request; A to Z within each group.
   const list = MENTORS.map((m,i)=>[m,i]).filter(([m])=>matches(m))
     .sort(([a],[b]) => (seatsLeft(b)-seatsLeft(a)) || a.name.localeCompare(b.name));
+  current = list.map(([,i])=>i);
   $("#grid").innerHTML = list.slice(0,state.shown).map(([m,i])=>card(m,i)).join("");
   $("#empty").hidden = list.length>0;
   $("#more").hidden = list.length<=state.shown;
@@ -375,8 +382,14 @@ function render(){
   for (const [id,k] of [["#f-ind","ind"],["#f-conc","conc"],["#f-aff","aff"]]) $(id).classList.toggle("active", !!state[k]);
 }
 
+/* ---- profile popup with Previous / Next (browse without closing) ---- */
+let current = [];   // mentors in the order shown on the page (after filters + sort)
+let openIdx = -1;   // position of the open profile within `current`
+const ICON = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function openModal(i){
   const m = MENTORS[i];
+  openIdx = current.indexOf(i);
+  const first = openIdx<=0, last = openIdx>=current.length-1;
   const tagRow = (label, arr, cls="") => arr.length ? `<div class="m-section"><div class="m-label">${label}</div><div class="tags">${arr.map(t=>`<span class="tag ${cls}">${esc(t)}</span>`).join("")}</div></div>` : "";
   $("#modal").innerHTML = `
     <div class="m-head">
@@ -386,7 +399,11 @@ function openModal(i){
         <p>${esc(m.role||"")}${m.company?` · ${esc(m.company)}`:""}</p>
         ${m.coachType?`<div class="tags" style="margin:12px 0 0"><span class="tag" style="background:var(--gold);color:#fff">${esc(m.coachType)} coach</span></div>`:""}
       </div>
-      <button class="close" aria-label="Close">×</button>
+      <div class="m-tools">
+        <button type="button" class="icon-btn" data-nav="-1" aria-label="Previous mentor" ${first?"disabled":""}>${ICON("M15 18l-6-6 6-6")}</button>
+        <button type="button" class="icon-btn" data-nav="1" aria-label="Next mentor" ${last?"disabled":""}>${ICON("M9 18l6-6-6-6")}</button>
+        <button type="button" class="icon-btn close" aria-label="Close profile">${ICON("M18 6L6 18M6 6l12 12")}</button>
+      </div>
     </div>
     <div class="m-body">
       <div class="m-section m-bio"><div class="m-label">About</div>
@@ -399,13 +416,23 @@ function openModal(i){
       <div class="m-actions">
         ${seatsLeft(m)===0 ? `<a class="btn primary" aria-disabled="true">Closed</a>` : `<a class="btn primary" href="#register">Request this mentor</a>`}
         ${m.linkedin?`<a class="btn ghost" href="${esc(m.linkedin)}" target="_blank" rel="noopener">View LinkedIn ↗</a>`:""}
+        ${current.length>1?`<span class="m-pos" aria-live="polite">${openIdx+1} of ${current.length}<span class="kbd-hint"> · use ← → to browse</span></span>`:""}
       </div>
     </div>`;
-  lastCard = document.activeElement;
+  if (!$("#overlay").classList.contains("open")) lastCard = document.activeElement;
   $("#overlay").classList.add("open");
   $("#overlay").setAttribute("aria-hidden","false");
   document.body.style.overflow="hidden";
+  $("#modal").scrollTop = 0; $("#overlay").scrollTop = 0;
   $("#modal .close").focus();
+}
+function navModal(d){
+  const j = openIdx + d;
+  if (openIdx<0 || j<0 || j>=current.length) return;
+  if (j>=state.shown){ state.shown = Math.ceil((j+1)/PAGE)*PAGE; render(); }  // load more cards so the grid keeps up
+  lastCard = $(`.card[data-i="${current[j]}"]`) || lastCard;               // closing returns focus to this mentor's card
+  openModal(current[j]);
+  const btn = $(`#modal [data-nav="${d}"]:not([disabled])`); if (btn) btn.focus();
 }
 let lastCard = null;
 function closeModal(){
@@ -426,8 +453,16 @@ document.addEventListener("keydown", e => {
 });
 
 $("#grid").addEventListener("click", e => { const c=e.target.closest(".card"); if(c) openModal(+c.dataset.i); });
-$("#overlay").addEventListener("click", e => { if(e.target.id==="overlay"||e.target.closest(".close")) closeModal(); });
-document.addEventListener("keydown", e => { if(e.key==="Escape") closeModal(); });
+$("#overlay").addEventListener("click", e => {
+  if (e.target.id==="overlay" || e.target.closest(".close")) return closeModal();
+  const n = e.target.closest("[data-nav]"); if (n) navModal(+n.dataset.nav);
+});
+document.addEventListener("keydown", e => {
+  if (e.key==="Escape") return closeModal();
+  if (!$("#overlay").classList.contains("open")) return;
+  if (e.key==="ArrowRight"){ e.preventDefault(); navModal(1); }
+  if (e.key==="ArrowLeft"){ e.preventDefault(); navModal(-1); }
+});
 $("#q").addEventListener("input", e => { state.q=e.target.value.trim(); state.shown=PAGE; render(); });
 $("#f-open").addEventListener("change", e => { state.open=e.target.checked; state.shown=PAGE; render(); });
 for (const [id,k] of [["#f-ind","ind"],["#f-conc","conc"],["#f-aff","aff"]])
